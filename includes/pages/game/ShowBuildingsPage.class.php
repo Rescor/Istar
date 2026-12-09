@@ -50,15 +50,12 @@ class ShowBuildingsPage extends AbstractGamePage
 			$PLANET['b_building']    	= 0;
 			$PLANET['b_building_id'] 	= '';
 		} else {
-			$BuildEndTime	= TIMESTAMP;
 			$NewQueueArray	= array();
 			foreach($CurrentQueue as $ListIDArray) {
 				if($Element == $ListIDArray[0])
 					continue;
-					
-				$BuildEndTime       += BuildFunctions::getBuildingTime($USER, $PLANET, $ListIDArray[0], $costResources, $ListIDArray[4] == 'destroy');
-				$ListIDArray[3]		= $BuildEndTime;
-				$NewQueueArray[]	= $ListIDArray;					
+
+				$NewQueueArray[]	= $ListIDArray;
 			}
 			
 			if(!empty($NewQueueArray)) {
@@ -96,25 +93,22 @@ class ShowBuildingsPage extends AbstractGamePage
         // Get ElementID from the task to cancel.
 		$Element		= $CurrentQueue[$QueueID - 1][0];
 
-		$BuildEndTime	= $CurrentQueue[$QueueID - 2][3];
 		unset($CurrentQueue[$QueueID - 1]);
 		$NewQueueArray	= array();
 		foreach($CurrentQueue as $ID => $ListIDArray)
-		{				
+		{
 			if ($ID < $QueueID - 1) {
 				$NewQueueArray[]	= $ListIDArray;
 			} else {
 				if($Element == $ListIDArray[0] || empty($ListIDArray[0]))
 					continue;
 
-				$BuildEndTime       += BuildFunctions::getBuildingTime($USER, $PLANET, $ListIDArray[0], NULL, $ListIDArray[4] == 'destroy', $ListIDArray[1]);
-				$ListIDArray[3]		= $BuildEndTime;
-				$NewQueueArray[]	= $ListIDArray;				
+				$NewQueueArray[]	= $ListIDArray;
 			}
 		}
 
 		if(!empty($NewQueueArray))
-			$PLANET['b_building_id'] = serialize($NewQueueArray);
+			$PLANET['b_building_id'] = serialize(BuildFunctions::recalcBuildQueue($USER, $PLANET, $NewQueueArray));
 		else
 			$PLANET['b_building_id'] = "";
 
@@ -147,7 +141,7 @@ class ShowBuildingsPage extends AbstractGamePage
 
 		$config	= Config::get();
 
-		if (($config->max_elements_build != 0 && $ActualCount == $config->max_elements_build)
+		if (($config->max_elements_build != 0 && $ActualCount >= $config->max_elements_build)
 			|| ($AddMode && $PLANET["field_current"] >= ($CurrentMaxFields - $ActualCount)))
 		{
 			return;
@@ -198,10 +192,8 @@ class ShowBuildingsPage extends AbstractGamePage
 			if($pricelist[$Element]['max'] < $BuildLevel)
 				return;
 				
-			$elementTime    			= BuildFunctions::getBuildingTime($USER, $PLANET, $Element, NULL, !$AddMode, $BuildLevel);
-			$BuildEndTime				= $CurrentQueue[$ActualCount - 1][3] + $elementTime;
-			$CurrentQueue[]				= array($Element, $BuildLevel, $elementTime, $BuildEndTime, $BuildMode);
-			$PLANET['b_building_id']	= serialize($CurrentQueue);		
+			$CurrentQueue[]				= array($Element, $BuildLevel, 0, 0, $BuildMode);
+			$PLANET['b_building_id']	= serialize(BuildFunctions::recalcBuildQueue($USER, $PLANET, $CurrentQueue));
 		}
 
 	}
@@ -219,16 +211,13 @@ class ShowBuildingsPage extends AbstractGamePage
 		$buildQueue		= unserialize($PLANET['b_building_id']);
 		
 		foreach($buildQueue as $BuildArray) {
-			if ($BuildArray[3] < TIMESTAMP)
-				continue;
-			
 			$quickinfo[$BuildArray[0]]	= $BuildArray[1];
 			
 			$scriptData[] = array(
 				'element'	=> $BuildArray[0], 
 				'level' 	=> $BuildArray[1], 
 				'time' 		=> $BuildArray[2], 
-				'resttime' 	=> ($BuildArray[3] - TIMESTAMP), 
+				'resttime' 	=> max($BuildArray[3] - TIMESTAMP, 0), 
 				'destroy' 	=> ($BuildArray[4] == 'destroy'), 
 				'endtime' 	=> _date('U', $BuildArray[3], $USER['timezone']),
 				'display' 	=> _date($LNG['php_tdformat'], $BuildArray[3], $USER['timezone']),

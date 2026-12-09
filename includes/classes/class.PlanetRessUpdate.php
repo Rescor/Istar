@@ -442,9 +442,9 @@ class ResourceUpdate
 		{
 			$ListIDArray		= $CurrentQueue[0];
 			$Element			= $ListIDArray[0];
-			$Level				= $ListIDArray[1];
 			$BuildMode			= $ListIDArray[4];
 			$ForDestroy			= ($BuildMode == 'destroy') ? true : false;
+			$Level				= $this->PLANET[$resource[$Element]] + ($ForDestroy ? 0 : 1);
 			$costResources		= BuildFunctions::getElementPrice($this->USER, $this->PLANET, $Element, $ForDestroy, $Level);
 			$BuildTime			= BuildFunctions::getBuildingTime($this->USER, $this->PLANET, $Element, $costResources);
 			$HaveResources		= BuildFunctions::isElementBuyable($this->USER, $this->PLANET, $Element, $costResources);
@@ -462,7 +462,7 @@ class ResourceUpdate
 				if(isset($costResources[902])) { $this->PLANET[$resource[902]]	-= $costResources[902]; }
 				if(isset($costResources[903])) { $this->PLANET[$resource[903]]	-= $costResources[903]; }
 				if(isset($costResources[921])) { $this->USER[$resource[921]]	-= $costResources[921]; }
-				$NewQueue               	= serialize($CurrentQueue);
+				$NewQueue               	= serialize(BuildFunctions::recalcBuildQueue($this->USER, $this->PLANET, $CurrentQueue));
 				$Loop                  		= false;
 			} else {
 				if($this->USER['hof'] == 1){
@@ -480,23 +480,14 @@ class ResourceUpdate
 						$LNG['sys_buildlist_fail'], $Message, $this->TIME);
 				}
 
+				// The next element is taken from the current level on the next pass,
+				// the rest of the queue is recalculated once an element can be built.
 				array_shift($CurrentQueue);
-					
+
 				if (count($CurrentQueue) == 0) {
 					$BuildEndTime  = 0;
 					$NewQueue      = '';
 					$Loop          = false;
-				} else {
-					$BaseTime			= $BuildEndTime - $BuildTime;
-					$NewQueue			= array();
-					foreach($CurrentQueue as $ListIDArray)
-					{
-						$ListIDArray[2]		= BuildFunctions::getBuildingTime($this->USER, $this->PLANET, $ListIDArray[0], NULL, $ListIDArray[4] == 'destroy');
-						$BaseTime			+= $ListIDArray[2];
-						$ListIDArray[3]		= $BaseTime;
-						$NewQueue[]			= $ListIDArray;
-					}
-					$CurrentQueue	= $NewQueue;
 				}
 			}
 		}

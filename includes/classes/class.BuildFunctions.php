@@ -179,6 +179,42 @@ class BuildFunctions
         return max($time, $config->min_build_time);
     }
 
+    /**
+     * Recalculates a building queue after its first element, which is already under construction.
+     * Every next element gets the level it will build (the current level plus the elements above it),
+     * its build time and its end time, counted on from the end time of the first element.
+     * Build times use the robot and nanite factory levels the queue will have reached by then,
+     * so they match the time the element gets when it starts.
+     */
+    public static function recalcBuildQueue($USER, $PLANET, $queue)
+    {
+        global $resource;
+
+        $queue      = array_values($queue);
+        $endTime    = $queue[0][3];
+
+        foreach ($queue as $key => $item) {
+            $element    = $item[0];
+            $forDestroy = $item[4] == 'destroy';
+
+            if ($key > 0) {
+                $level          = $PLANET[$resource[$element]] + ($forDestroy ? 0 : 1);
+                $elementPrice   = self::getElementPrice($USER, $PLANET, $element, $forDestroy, $level);
+                $buildTime      = self::getBuildingTime($USER, $PLANET, $element, $elementPrice);
+                $endTime        += $buildTime;
+                $queue[$key]    = array($element, $level, $buildTime, $endTime, $item[4]);
+            }
+
+            if (!$forDestroy) {
+                $PLANET[$resource[$element]] += 1;
+            } elseif ($PLANET[$resource[$element]] > 0) {
+                $PLANET[$resource[$element]] -= 1;
+            }
+        }
+
+        return $queue;
+    }
+
     public static function isElementBuyable($USER, $PLANET, $Element, $elementPrice = NULL, $forDestroy = false, $forLevel = NULL)
     {
         $rest	= self::getRestPrice($USER, $PLANET, $Element, $elementPrice, $forDestroy, $forLevel);
