@@ -202,7 +202,7 @@ class ShowResearchPage extends AbstractGamePage
 		return true;
 	}
 
-	private function AddBuildingToQueue($elementId, $AddMode = true)
+	private function AddBuildingToQueue($elementId)
 	{
 		global $PLANET, $USER, $resource, $reslist, $pricelist;
 
@@ -236,7 +236,7 @@ class ShowResearchPage extends AbstractGamePage
 				return false;
 			}
 
-			$costResources		= BuildFunctions::getElementPrice($USER, $PLANET, $elementId, !$AddMode, $BuildLevel);
+			$costResources		= BuildFunctions::getElementPrice($USER, $PLANET, $elementId, false, $BuildLevel);
 			
 			if(!BuildFunctions::isElementBuyable($USER, $PLANET, $elementId, $costResources))
 			{
@@ -272,7 +272,7 @@ class ShowResearchPage extends AbstractGamePage
 				return false;
 			}
 				
-			$elementTime    			= BuildFunctions::getBuildingTime($USER, $PLANET, $elementId, NULL, !$AddMode, $BuildLevel);
+			$elementTime    			= BuildFunctions::getBuildingTime($USER, $PLANET, $elementId, NULL, false, $BuildLevel);
 			
 			$BuildEndTime				= $CurrentQueue[$ActualCount - 1][3] + $elementTime;
 			$CurrentQueue[]				= array($elementId, $BuildLevel, $elementTime, $BuildEndTime, $PLANET['id']);
@@ -345,10 +345,7 @@ class ShowResearchPage extends AbstractGamePage
 					$this->RemoveBuildingFromQueue($ListID);
 				break;
 				case 'insert':
-					$this->AddBuildingToQueue($elementId, true);
-				break;
-				case 'destroy':
-					$this->AddBuildingToQueue($elementId, false);
+					$this->AddBuildingToQueue($elementId);
 				break;
 			}
 			
