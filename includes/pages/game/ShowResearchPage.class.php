@@ -143,12 +143,12 @@ class ShowResearchPage extends AbstractGamePage
 			return $this->CancelBuildingFromQueue();
 		}
 
-		if(!isset($CurrentQueue[$QueueID - 2]))
+		if(!isset($CurrentQueue[$QueueID - 1]))
 		{
 			return false;
 		}
-			
-		$elementId 		= $CurrentQueue[$QueueID - 2][0];
+
+		$elementId 		= $CurrentQueue[$QueueID - 1][0];
 		unset($CurrentQueue[$QueueID - 1]);
 		$NewCurrentQueue	= array();
 		foreach($CurrentQueue as $ID => $ListIDArray)
