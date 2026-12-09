@@ -260,9 +260,6 @@ class ShowResearchPage extends AbstractGamePage
 		$CurrentQueue   = unserialize($USER['b_tech_queue']);
 		
 		foreach($CurrentQueue as $BuildArray) {
-			if ($BuildArray[3] < TIMESTAMP)
-				continue;
-			
 			$PlanetName	= '';
 		
 			$quickinfo[$BuildArray[0]]	= $BuildArray[1];
@@ -274,7 +271,7 @@ class ShowResearchPage extends AbstractGamePage
 				'element'	=> $BuildArray[0], 
 				'level' 	=> $BuildArray[1], 
 				'time' 		=> $BuildArray[2], 
-				'resttime' 	=> ($BuildArray[3] - TIMESTAMP), 
+				'resttime' 	=> max($BuildArray[3] - TIMESTAMP, 0),
 				'destroy' 	=> ($BuildArray[4] == 'destroy'), 
 				'endtime' 	=> _date('U', $BuildArray[3], $USER['timezone']),
 				'display' 	=> _date($LNG['php_tdformat'], $BuildArray[3], $USER['timezone']),
@@ -359,7 +356,7 @@ class ShowResearchPage extends AbstractGamePage
 		$this->assign(array(
 			'ResearchList'	=> $ResearchList,
 			'IsLabinBuild'	=> !$bContinue,
-			'IsFullQueue'	=> Config::get()->max_elements_tech == 0 || Config::get()->max_elements_tech == count($TechQueue),
+			'IsFullQueue'	=> Config::get()->max_elements_tech != 0 && count($TechQueue) >= Config::get()->max_elements_tech,
 			'Queue'			=> $TechQueue,
 		));
 		
