@@ -141,7 +141,7 @@ class ShowBuildingsPage extends AbstractGamePage
 
 		$config	= Config::get();
 
-		if (($config->max_elements_build != 0 && $ActualCount == $config->max_elements_build)
+		if (($config->max_elements_build != 0 && $ActualCount >= $config->max_elements_build)
 			|| ($AddMode && $PLANET["field_current"] >= ($CurrentMaxFields - $ActualCount)))
 		{
 			return;
@@ -211,16 +211,13 @@ class ShowBuildingsPage extends AbstractGamePage
 		$buildQueue		= unserialize($PLANET['b_building_id']);
 		
 		foreach($buildQueue as $BuildArray) {
-			if ($BuildArray[3] < TIMESTAMP)
-				continue;
-			
 			$quickinfo[$BuildArray[0]]	= $BuildArray[1];
 			
 			$scriptData[] = array(
 				'element'	=> $BuildArray[0], 
 				'level' 	=> $BuildArray[1], 
 				'time' 		=> $BuildArray[2], 
-				'resttime' 	=> ($BuildArray[3] - TIMESTAMP), 
+				'resttime' 	=> max($BuildArray[3] - TIMESTAMP, 0), 
 				'destroy' 	=> ($BuildArray[4] == 'destroy'), 
 				'endtime' 	=> _date('U', $BuildArray[3], $USER['timezone']),
 				'display' 	=> _date($LNG['php_tdformat'], $BuildArray[3], $USER['timezone']),
