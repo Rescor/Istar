@@ -103,27 +103,13 @@ class ShowResearchPage extends AbstractGamePage
 			$USER['b_tech_id']		= 0;
 			$USER['b_tech']			= 0;
 		} else {
-			$BuildEndTime		= TIMESTAMP;
 			$NewCurrentQueue	= array();
 			foreach($CurrentQueue as $ListIDArray)
 			{
 				if($elementId == $ListIDArray[0] || empty($ListIDArray[0]))
 					continue;
-					
-				if($ListIDArray[4] != $PLANET['id']) {
-					$sql = "SELECT :resource6, :resource31, id FROM %%PLANETS%% WHERE id = :id;";
-					$CPLANET = $db->selectSingle($sql, array(
-						':resource6'	=> $resource[6],
-						':resource31'	=> $resource[31],
-						':id'			=> $ListIDArray[4]
-					));
-				} else
-					$CPLANET		= $PLANET;
-				
-				$CPLANET[$resource[31].'_inter']	= $this->ecoObj->getNetworkLevel($USER, $CPLANET);
-				$BuildEndTime       				+= BuildFunctions::getBuildingTime($USER, $CPLANET, $ListIDArray[0], NULL, false, $ListIDArray[1]);
-				$ListIDArray[3]						= $BuildEndTime;
-				$NewCurrentQueue[]					= $ListIDArray;				
+
+				$NewCurrentQueue[]	= $ListIDArray;
 			}
 			
 			if(!empty($NewCurrentQueue)) {
@@ -143,8 +129,8 @@ class ShowResearchPage extends AbstractGamePage
 
 	private function RemoveBuildingFromQueue($QueueID)
 	{
-		global $USER, $PLANET, $resource;
-		
+		global $USER, $PLANET;
+
 		$CurrentQueue  = unserialize($USER['b_tech_queue']);
 		if ($QueueID <= 1 || empty($CurrentQueue))
 		{
@@ -163,39 +149,22 @@ class ShowResearchPage extends AbstractGamePage
 		}
 			
 		$elementId 		= $CurrentQueue[$QueueID - 2][0];
-		$BuildEndTime	= $CurrentQueue[$QueueID - 2][3];
 		unset($CurrentQueue[$QueueID - 1]);
 		$NewCurrentQueue	= array();
 		foreach($CurrentQueue as $ID => $ListIDArray)
-		{				
+		{
 			if ($ID < $QueueID - 1) {
 				$NewCurrentQueue[]	= $ListIDArray;
 			} else {
 				if($elementId == $ListIDArray[0])
 					continue;
 
-				if($ListIDArray[4] != $PLANET['id']) {
-					$db = Database::get();
-
-					$sql = "SELECT :resource6, :resource31 FROM %%PLANETS%% WHERE id = :id;";
-					$CPLANET = $db->selectSingle($sql, array(
-						':resource6'	=> $resource[6],
-						':resource31'	=> $resource[31],
-						':id'			=> $ListIDArray[4]
-					));
-				} else
-					$CPLANET				= $PLANET;
-				
-				$CPLANET[$resource[31].'_inter']	= $this->ecoObj->getNetworkLevel($USER, $CPLANET);
-				
-				$BuildEndTime       += BuildFunctions::getBuildingTime($USER, $CPLANET, NULL, $ListIDArray[0]);
-				$ListIDArray[3]		= $BuildEndTime;
-				$NewCurrentQueue[]	= $ListIDArray;				
+				$NewCurrentQueue[]	= $ListIDArray;
 			}
 		}
-		
+
 		if(!empty($NewCurrentQueue))
-			$USER['b_tech_queue'] = serialize($NewCurrentQueue);
+			$USER['b_tech_queue'] = serialize(BuildFunctions::recalcTechQueue($USER, $PLANET, $NewCurrentQueue));
 		else
 			$USER['b_tech_queue'] = "";
 
@@ -272,11 +241,8 @@ class ShowResearchPage extends AbstractGamePage
 				return false;
 			}
 				
-			$elementTime    			= BuildFunctions::getBuildingTime($USER, $PLANET, $elementId, NULL, false, $BuildLevel);
-			
-			$BuildEndTime				= $CurrentQueue[$ActualCount - 1][3] + $elementTime;
-			$CurrentQueue[]				= array($elementId, $BuildLevel, $elementTime, $BuildEndTime, $PLANET['id']);
-			$USER['b_tech_queue']		= serialize($CurrentQueue);
+			$CurrentQueue[]				= array($elementId, $BuildLevel, 0, 0, $PLANET['id']);
+			$USER['b_tech_queue']		= serialize(BuildFunctions::recalcTechQueue($USER, $PLANET, $CurrentQueue));
 		}
 		return true;
 	}

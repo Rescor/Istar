@@ -570,7 +570,7 @@ class ResourceUpdate
 			$PLANET[$resource[31].'_inter']	= self::getNetworkLevel($this->USER, $PLANET);
 			
 			$Element            = $ListIDArray[0];
-			$Level              = $ListIDArray[1];
+			$Level              = $this->USER[$resource[$Element]] + 1;
 			$costResources		= BuildFunctions::getElementPrice($this->USER, $PLANET, $Element, false, $Level);
 			$BuildTime			= BuildFunctions::getBuildingTime($this->USER, $PLANET, $Element, $costResources);
 			$HaveResources		= BuildFunctions::isElementBuyable($this->USER, $PLANET, $Element, $costResources);
@@ -585,7 +585,7 @@ class ResourceUpdate
 				$this->USER['b_tech_id']		= $Element;
 				$this->USER['b_tech']      		= $BuildEndTime;
 				$this->USER['b_tech_planet']	= $PLANET['id'];
-				$this->USER['b_tech_queue'] 	= serialize($CurrentQueue);
+				$this->USER['b_tech_queue'] 	= serialize(BuildFunctions::recalcTechQueue($this->USER, $PLANET, $CurrentQueue));
 
 				$Loop                  			= false;
 			} else {
@@ -598,26 +598,17 @@ class ResourceUpdate
 					PlayerUtil::sendMessage($this->USER['id'], 0,$LNG['sys_techlist'], 99, $LNG['sys_buildlist_fail'], $Message, $this->TIME);
 				}
 
+				// The next element is taken from the current level on the next pass,
+				// the rest of the queue is recalculated once an element can be researched.
 				array_shift($CurrentQueue);
-					
+
 				if (count($CurrentQueue) == 0) {
 					$this->USER['b_tech'] 			= 0;
 					$this->USER['b_tech_id']		= 0;
 					$this->USER['b_tech_planet']	= 0;
 					$this->USER['b_tech_queue']		= '';
-					
+
 					$Loop                  			= false;
-				} else {
-					$BaseTime						= $BuildEndTime - $BuildTime;
-					$NewQueue						= array();
-					foreach($CurrentQueue as $ListIDArray)
-					{
-						$ListIDArray[2]				= BuildFunctions::getBuildingTime($this->USER, $PLANET, $ListIDArray[0]);
-						$BaseTime					+= $ListIDArray[2];
-						$ListIDArray[3]				= $BaseTime;
-						$NewQueue[]					= $ListIDArray;
-					}
-					$CurrentQueue					= $NewQueue;
 				}
 			}
 				
