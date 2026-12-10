@@ -41,7 +41,7 @@ class ShowResearchPage extends AbstractGamePage
 		return true;
 	}
 	
-	private function CancelBuildingFromQueue()
+	private function CancelTechFromQueue()
 	{
 		global $PLANET, $USER, $resource;
 		$CurrentQueue  = unserialize($USER['b_tech_queue']);
@@ -127,7 +127,7 @@ class ShowResearchPage extends AbstractGamePage
 		return true;
 	}
 
-	private function RemoveBuildingFromQueue($QueueID)
+	private function RemoveTechFromQueue($QueueID)
 	{
 		global $USER, $PLANET;
 
@@ -140,7 +140,7 @@ class ShowResearchPage extends AbstractGamePage
 		$ActualCount   = count($CurrentQueue);
 		if ($ActualCount <= 1)
 		{
-			return $this->CancelBuildingFromQueue();
+			return $this->CancelTechFromQueue();
 		}
 
 		if(!isset($CurrentQueue[$QueueID - 1]))
@@ -171,13 +171,13 @@ class ShowResearchPage extends AbstractGamePage
 		return true;
 	}
 
-	private function AddBuildingToQueue($elementId)
+	private function AddTechToQueue($elementId)
 	{
 		global $PLANET, $USER, $resource, $reslist, $pricelist;
 
 		if(!in_array($elementId, $reslist['tech'])
 			|| !BuildFunctions::isTechnologieAccessible($USER, $PLANET, $elementId)
-			|| !$this->CheckLabSettingsInQueue($PLANET)
+			|| !$this->CheckLabSettingsInQueue()
 		)
 		{
 			return false;
@@ -272,7 +272,6 @@ class ShowResearchPage extends AbstractGamePage
 				'level' 	=> $BuildArray[1], 
 				'time' 		=> $BuildArray[2], 
 				'resttime' 	=> max($BuildArray[3] - TIMESTAMP, 0),
-				'destroy' 	=> ($BuildArray[4] == 'destroy'), 
 				'endtime' 	=> _date('U', $BuildArray[3], $USER['timezone']),
 				'display' 	=> _date($LNG['php_tdformat'], $BuildArray[3], $USER['timezone']),
 				'planet'	=> $PlanetName,
@@ -302,20 +301,20 @@ class ShowResearchPage extends AbstractGamePage
 			switch($TheCommand)
 			{
 				case 'cancel':
-					$this->CancelBuildingFromQueue();
+					$this->CancelTechFromQueue();
 				break;
 				case 'remove':
-					$this->RemoveBuildingFromQueue($ListID);
+					$this->RemoveTechFromQueue($ListID);
 				break;
 				case 'insert':
-					$this->AddBuildingToQueue($elementId);
+					$this->AddTechToQueue($elementId);
 				break;
 			}
 			
 			$this->redirectTo('game.php?page=research');
 		}
 		
-		$bContinue		= $this->CheckLabSettingsInQueue($PLANET);
+		$bContinue		= $this->CheckLabSettingsInQueue();
 		
 		$queueData		= $this->getQueueData();
 		$TechQueue		= $queueData['queue'];
