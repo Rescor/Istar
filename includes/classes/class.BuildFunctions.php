@@ -215,6 +215,52 @@ class BuildFunctions
         return $queue;
     }
 
+    /**
+     * Recalculates a research queue after its first element, which is already being researched.
+     * Every next element gets the level it will research (the current level plus the elements above it),
+     * its research time and its end time, counted on from the end time of the first element.
+     * Research times use the laboratory and university of the planet each element is researched on
+     * and the Intergalactic Research Network level the queue will have reached by then,
+     * so they match the time the element gets when it starts.
+     * $PLANET is a planet already at hand; the other planets of the queue are read from the database.
+     */
+    public static function recalcTechQueue($USER, $PLANET, $queue)
+    {
+        global $resource;
+
+        $queue      = array_values($queue);
+        $endTime    = $queue[0][3];
+        $planets    = array($PLANET['id'] => $PLANET);
+
+        foreach ($queue as $key => $item) {
+            $element    = $item[0];
+
+            if ($key > 0) {
+                $planetId   = $item[4];
+
+                if (!isset($planets[$planetId])) {
+                    $sql = 'SELECT id, '.$resource[6].', '.$resource[31].' FROM %%PLANETS%% WHERE id = :planetId;';
+                    $planets[$planetId] = Database::get()->selectSingle($sql, array(
+                        ':planetId' => $planetId
+                    ));
+                }
+
+                $techPlanet = $planets[$planetId];
+                $techPlanet[$resource[31].'_inter'] = ResourceUpdate::getNetworkLevel($USER, $techPlanet);
+
+                $level          = $USER[$resource[$element]] + 1;
+                $elementPrice   = self::getElementPrice($USER, $techPlanet, $element, false, $level);
+                $buildTime      = self::getBuildingTime($USER, $techPlanet, $element, $elementPrice);
+                $endTime        += $buildTime;
+                $queue[$key]    = array($element, $level, $buildTime, $endTime, $planetId);
+            }
+
+            $USER[$resource[$element]] += 1;
+        }
+
+        return $queue;
+    }
+
     public static function isElementBuyable($USER, $PLANET, $Element, $elementPrice = NULL, $forDestroy = false, $forLevel = NULL)
     {
         $rest	= self::getRestPrice($USER, $PLANET, $Element, $elementPrice, $forDestroy, $forLevel);

@@ -41,7 +41,7 @@ class ShowResearchPage extends AbstractGamePage
 		return true;
 	}
 	
-	private function CancelBuildingFromQueue()
+	private function CancelTechFromQueue()
 	{
 		global $PLANET, $USER, $resource;
 		$CurrentQueue  = unserialize($USER['b_tech_queue']);
@@ -103,27 +103,13 @@ class ShowResearchPage extends AbstractGamePage
 			$USER['b_tech_id']		= 0;
 			$USER['b_tech']			= 0;
 		} else {
-			$BuildEndTime		= TIMESTAMP;
 			$NewCurrentQueue	= array();
 			foreach($CurrentQueue as $ListIDArray)
 			{
 				if($elementId == $ListIDArray[0] || empty($ListIDArray[0]))
 					continue;
-					
-				if($ListIDArray[4] != $PLANET['id']) {
-					$sql = "SELECT :resource6, :resource31, id FROM %%PLANETS%% WHERE id = :id;";
-					$CPLANET = $db->selectSingle($sql, array(
-						':resource6'	=> $resource[6],
-						':resource31'	=> $resource[31],
-						':id'			=> $ListIDArray[4]
-					));
-				} else
-					$CPLANET		= $PLANET;
-				
-				$CPLANET[$resource[31].'_inter']	= $this->ecoObj->getNetworkLevel($USER, $CPLANET);
-				$BuildEndTime       				+= BuildFunctions::getBuildingTime($USER, $CPLANET, $ListIDArray[0], NULL, false, $ListIDArray[1]);
-				$ListIDArray[3]						= $BuildEndTime;
-				$NewCurrentQueue[]					= $ListIDArray;				
+
+				$NewCurrentQueue[]	= $ListIDArray;
 			}
 			
 			if(!empty($NewCurrentQueue)) {
@@ -141,10 +127,10 @@ class ShowResearchPage extends AbstractGamePage
 		return true;
 	}
 
-	private function RemoveBuildingFromQueue($QueueID)
+	private function RemoveTechFromQueue($QueueID)
 	{
-		global $USER, $PLANET, $resource;
-		
+		global $USER, $PLANET;
+
 		$CurrentQueue  = unserialize($USER['b_tech_queue']);
 		if ($QueueID <= 1 || empty($CurrentQueue))
 		{
@@ -154,61 +140,44 @@ class ShowResearchPage extends AbstractGamePage
 		$ActualCount   = count($CurrentQueue);
 		if ($ActualCount <= 1)
 		{
-			return $this->CancelBuildingFromQueue();
+			return $this->CancelTechFromQueue();
 		}
 
-		if(!isset($CurrentQueue[$QueueID - 2]))
+		if(!isset($CurrentQueue[$QueueID - 1]))
 		{
 			return false;
 		}
-			
-		$elementId 		= $CurrentQueue[$QueueID - 2][0];
-		$BuildEndTime	= $CurrentQueue[$QueueID - 2][3];
+
+		$elementId 		= $CurrentQueue[$QueueID - 1][0];
 		unset($CurrentQueue[$QueueID - 1]);
 		$NewCurrentQueue	= array();
 		foreach($CurrentQueue as $ID => $ListIDArray)
-		{				
+		{
 			if ($ID < $QueueID - 1) {
 				$NewCurrentQueue[]	= $ListIDArray;
 			} else {
 				if($elementId == $ListIDArray[0])
 					continue;
 
-				if($ListIDArray[4] != $PLANET['id']) {
-					$db = Database::get();
-
-					$sql = "SELECT :resource6, :resource31 FROM %%PLANETS%% WHERE id = :id;";
-					$CPLANET = $db->selectSingle($sql, array(
-						':resource6'	=> $resource[6],
-						':resource31'	=> $resource[31],
-						':id'			=> $ListIDArray[4]
-					));
-				} else
-					$CPLANET				= $PLANET;
-				
-				$CPLANET[$resource[31].'_inter']	= $this->ecoObj->getNetworkLevel($USER, $CPLANET);
-				
-				$BuildEndTime       += BuildFunctions::getBuildingTime($USER, $CPLANET, NULL, $ListIDArray[0]);
-				$ListIDArray[3]		= $BuildEndTime;
-				$NewCurrentQueue[]	= $ListIDArray;				
+				$NewCurrentQueue[]	= $ListIDArray;
 			}
 		}
-		
+
 		if(!empty($NewCurrentQueue))
-			$USER['b_tech_queue'] = serialize($NewCurrentQueue);
+			$USER['b_tech_queue'] = serialize(BuildFunctions::recalcTechQueue($USER, $PLANET, $NewCurrentQueue));
 		else
 			$USER['b_tech_queue'] = "";
 
 		return true;
 	}
 
-	private function AddBuildingToQueue($elementId, $AddMode = true)
+	private function AddTechToQueue($elementId)
 	{
 		global $PLANET, $USER, $resource, $reslist, $pricelist;
 
 		if(!in_array($elementId, $reslist['tech'])
 			|| !BuildFunctions::isTechnologieAccessible($USER, $PLANET, $elementId)
-			|| !$this->CheckLabSettingsInQueue($PLANET)
+			|| !$this->CheckLabSettingsInQueue()
 		)
 		{
 			return false;
@@ -236,7 +205,7 @@ class ShowResearchPage extends AbstractGamePage
 				return false;
 			}
 
-			$costResources		= BuildFunctions::getElementPrice($USER, $PLANET, $elementId, !$AddMode, $BuildLevel);
+			$costResources		= BuildFunctions::getElementPrice($USER, $PLANET, $elementId, false, $BuildLevel);
 			
 			if(!BuildFunctions::isElementBuyable($USER, $PLANET, $elementId, $costResources))
 			{
@@ -272,11 +241,8 @@ class ShowResearchPage extends AbstractGamePage
 				return false;
 			}
 				
-			$elementTime    			= BuildFunctions::getBuildingTime($USER, $PLANET, $elementId, NULL, !$AddMode, $BuildLevel);
-			
-			$BuildEndTime				= $CurrentQueue[$ActualCount - 1][3] + $elementTime;
-			$CurrentQueue[]				= array($elementId, $BuildLevel, $elementTime, $BuildEndTime, $PLANET['id']);
-			$USER['b_tech_queue']		= serialize($CurrentQueue);
+			$CurrentQueue[]				= array($elementId, $BuildLevel, 0, 0, $PLANET['id']);
+			$USER['b_tech_queue']		= serialize(BuildFunctions::recalcTechQueue($USER, $PLANET, $CurrentQueue));
 		}
 		return true;
 	}
@@ -294,9 +260,6 @@ class ShowResearchPage extends AbstractGamePage
 		$CurrentQueue   = unserialize($USER['b_tech_queue']);
 		
 		foreach($CurrentQueue as $BuildArray) {
-			if ($BuildArray[3] < TIMESTAMP)
-				continue;
-			
 			$PlanetName	= '';
 		
 			$quickinfo[$BuildArray[0]]	= $BuildArray[1];
@@ -308,8 +271,7 @@ class ShowResearchPage extends AbstractGamePage
 				'element'	=> $BuildArray[0], 
 				'level' 	=> $BuildArray[1], 
 				'time' 		=> $BuildArray[2], 
-				'resttime' 	=> ($BuildArray[3] - TIMESTAMP), 
-				'destroy' 	=> ($BuildArray[4] == 'destroy'), 
+				'resttime' 	=> max($BuildArray[3] - TIMESTAMP, 0),
 				'endtime' 	=> _date('U', $BuildArray[3], $USER['timezone']),
 				'display' 	=> _date($LNG['php_tdformat'], $BuildArray[3], $USER['timezone']),
 				'planet'	=> $PlanetName,
@@ -339,23 +301,20 @@ class ShowResearchPage extends AbstractGamePage
 			switch($TheCommand)
 			{
 				case 'cancel':
-					$this->CancelBuildingFromQueue();
+					$this->CancelTechFromQueue();
 				break;
 				case 'remove':
-					$this->RemoveBuildingFromQueue($ListID);
+					$this->RemoveTechFromQueue($ListID);
 				break;
 				case 'insert':
-					$this->AddBuildingToQueue($elementId, true);
-				break;
-				case 'destroy':
-					$this->AddBuildingToQueue($elementId, false);
+					$this->AddTechToQueue($elementId);
 				break;
 			}
 			
 			$this->redirectTo('game.php?page=research');
 		}
 		
-		$bContinue		= $this->CheckLabSettingsInQueue($PLANET);
+		$bContinue		= $this->CheckLabSettingsInQueue();
 		
 		$queueData		= $this->getQueueData();
 		$TechQueue		= $queueData['queue'];
@@ -396,7 +355,7 @@ class ShowResearchPage extends AbstractGamePage
 		$this->assign(array(
 			'ResearchList'	=> $ResearchList,
 			'IsLabinBuild'	=> !$bContinue,
-			'IsFullQueue'	=> Config::get()->max_elements_tech == 0 || Config::get()->max_elements_tech == count($TechQueue),
+			'IsFullQueue'	=> Config::get()->max_elements_tech != 0 && count($TechQueue) >= Config::get()->max_elements_tech,
 			'Queue'			=> $TechQueue,
 		));
 		

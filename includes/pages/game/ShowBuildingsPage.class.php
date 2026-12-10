@@ -85,7 +85,7 @@ class ShowBuildingsPage extends AbstractGamePage
 			return $this->CancelBuildingFromQueue();
         }
 
-        if ($QueueID - $ActualCount >= 2) {
+        if ($QueueID > $ActualCount) {
             // Avoid race conditions
             return;
         }
@@ -121,9 +121,10 @@ class ShowBuildingsPage extends AbstractGamePage
 		
 		if(!in_array($Element, $reslist['allow'][$PLANET['planet_type']])
 			|| !BuildFunctions::isTechnologieAccessible($USER, $PLANET, $Element) 
-			|| ($Element == 31 && $USER["b_tech_planet"] != 0) 
+			|| (($Element == 6 || $Element == 31) && $USER["b_tech_planet"] != 0)
 			|| (($Element == 15 || $Element == 21) && !empty($PLANET['b_hangar_id']))
 			|| (!$AddMode && $PLANET[$resource[$Element]] == 0)
+			|| (!$AddMode && $Element == 44 && $PLANET[$resource[502]] + $PLANET[$resource[503]] > 0)
 		)
 			return;
 		
