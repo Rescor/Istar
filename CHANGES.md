@@ -1,3 +1,11 @@
+### v1.9.8.3 Rescor 12.12.2026
+
+- Building and research queues: when an attack, a spy probe or a moon destruction reached a planet whose queue came to an element its owner could not afford, the owner got an empty message (no sender, subject or text) and the error log got warnings. Fleets are processed before the language of the page is loaded. Queue messages are now written in the language of the planet owner.
+- Battle reports were written to every participant in the language of the attacking fleet's owner, and so was the message a player gets when another player's transport reaches their planet. They are now written in the language of the recipient.
+- Russian: spy reports came from "Постройки" (Buildings). The sender is now "Отдел шпионажа" (Spying department), as in the other languages.
+- ResourceUpdate declares the properties $Build and $Tech (creating dynamic properties is deprecated since PHP 8.2).
+- No database changes. Existing installs: UPDATE config SET VERSION = '1.9.8.3';
+
 ### v1.9.8.2 Rescor 10.12.2026
 
 - Research: the research page accepted the demolish command of the buildings page. With an empty research queue it started a research at half the price and in half the time, and cancelling that research refunded the full price, so it could be repeated for free resources. The command is removed.
