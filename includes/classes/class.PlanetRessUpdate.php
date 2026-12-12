@@ -33,6 +33,8 @@ class ResourceUpdate
 	private $USER			= array();
 	private $Builded		= array();
 
+	private static $languages	= array();
+
 	function __construct($Build = true, $Tech = true)
 	{
 		$this->Build	= $Build;
@@ -50,6 +52,25 @@ class ResourceUpdate
 		return array($this->USER, $this->PLANET);
 	}
 	
+	/**
+	 * Messages about the queues go to the owner of the planet in their language. The queues
+	 * are also updated in another player's request (an attack or a spy probe on the planet),
+	 * where the global $LNG is the language of that player or does not exist yet.
+	 */
+	private function getUserLanguage()
+	{
+		$language	= $this->USER['lang'];
+
+		if(!isset(self::$languages[$language]))
+		{
+			$LNG	= new Language($language);
+			$LNG->includeData(array('L18N', 'INGAME', 'TECH', 'CUSTOM'));
+			self::$languages[$language]	= $LNG;
+		}
+
+		return self::$languages[$language];
+	}
+
 	public function ReturnVars() {
 		if($this->isGlobalMode)
 		{
@@ -424,7 +445,7 @@ class ResourceUpdate
 
 	public function SetNextQueueElementOnTop()
 	{
-		global $resource, $LNG;
+		global $resource;
 
 		if (empty($this->PLANET['b_building_id'])) {
 			$this->PLANET['b_building']    = 0;
@@ -466,6 +487,8 @@ class ResourceUpdate
 				$Loop                  		= false;
 			} else {
 				if($this->USER['hof'] == 1){
+					$LNG	= $this->getUserLanguage();
+
 					if ($HaveNoMoreLevel) {
 						$Message     = sprintf($LNG['sys_nomore_level'], $LNG['tech'][$Element]);
 					} else {
@@ -536,7 +559,7 @@ class ResourceUpdate
 	
 	public function SetNextQueueTechOnTop()
 	{
-		global $resource, $LNG;
+		global $resource;
 
 		if (empty($this->USER['b_tech_queue'])) {
 			$this->USER['b_tech'] 			= 0;
@@ -590,6 +613,8 @@ class ResourceUpdate
 				$Loop                  			= false;
 			} else {
 				if($this->USER['hof'] == 1){
+					$LNG	= $this->getUserLanguage();
+
 					if(!isset($costResources[901])) { $costResources[901] = 0; }
 					if(!isset($costResources[902])) { $costResources[902] = 0; }
 					if(!isset($costResources[903])) { $costResources[903] = 0; }
