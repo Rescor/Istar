@@ -24,6 +24,9 @@ class ResourceUpdate
 	 */
 	private $config			= NULL;
 
+	private $Build			= true;
+	private $Tech			= true;
+
 	private $isGlobalMode 	= NULL;
 	private $TIME			= NULL;
 	private $HASH			= NULL;
