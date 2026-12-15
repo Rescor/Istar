@@ -84,6 +84,7 @@ $LNG['lm_logout']                         = 'Выход';
 $LNG['lm_administration']                 = 'Админка';
 $LNG['lm_queue']                          = 'Очереди';
 $LNG['lm_topkb']                          = 'Зал славы';
+$LNG['lm_recentbattles']                  = 'Последние бои';
 $LNG['lm_faq']                            = 'Туториал';
 $LNG['lm_records']                        = 'Рекорды';
 $LNG['lm_chat']                           = 'Чат';
@@ -1027,6 +1028,8 @@ $LNG['tkb_gewinner']                      = '<b>-Победитель-</b>';
 $LNG['tkb_verlierer']                     = '<b>-Проигравший-</b>';
 $LNG['tkb_unentschieden']                 = '<b>-Ничья- </b>';
 $LNG['tkb_missing']                       = '<br>Аккаунт не существует.';
+$LNG['tkb_recent_info']                   = 'Последние 100 боёв вселенной';
+$LNG['tkb_recent_none']                   = 'Боёв пока не было.';
 
 // Карточка игрока
 $LNG['pl_overview']                       = 'Игрок';

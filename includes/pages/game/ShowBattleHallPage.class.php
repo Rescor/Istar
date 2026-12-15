@@ -93,4 +93,45 @@ class ShowBattleHallPage extends AbstractGamePage
 
 		$this->display('page.battleHall.default.tpl');
 	}
+
+	// The latest 100 battles: who fought whom and when. No losses and no report links:
+	// a report shows the fleets, technologies and defense of the players.
+	function recent()
+	{
+		global $USER, $LNG;
+
+		$sql = "SELECT kb.`time`, kb.`result`,
+		(
+			SELECT GROUP_CONCAT(ku.`username` SEPARATOR ' & ')
+			FROM %%TOPKB_USERS%% ku
+			WHERE ku.`rid` = kb.`rid` AND ku.`role` = 1
+		) AS attacker,
+		(
+			SELECT GROUP_CONCAT(ku.`username` SEPARATOR ' & ')
+			FROM %%TOPKB_USERS%% ku
+			WHERE ku.`rid` = kb.`rid` AND ku.`role` = 2
+		) AS defender
+		FROM %%TOPKB%% kb WHERE kb.`universe` = :universe ORDER BY kb.`time` DESC LIMIT 100;";
+
+		$battles = Database::get()->select($sql, array(
+			':universe' => Universe::current()
+		));
+
+		$battleList	= array();
+		foreach($battles as $data)
+		{
+			$battleList[]	= array(
+				'result'	=> $data['result'],
+				'date'		=> _date($LNG['php_tdformat'], $data['time'], $USER['timezone']),
+				'attacker'	=> (string) $data['attacker'],
+				'defender'	=> (string) $data['defender'],
+			);
+		}
+
+		$this->assign(array(
+			'battleList'	=> $battleList,
+		));
+
+		$this->display('page.battleHall.recent.tpl');
+	}
 }

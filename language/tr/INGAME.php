@@ -93,6 +93,7 @@ $LNG['lm_logout']							= 'Cikis';
 $LNG['lm_administration']					= 'Administration';
 $LNG['lm_queue']							= 'Kuyruk';
 $LNG['lm_topkb']							= 'Top 100 Savas';
+$LNG['lm_recentbattles']					= 'Son Savaslar';
 $LNG['lm_faq']								= 'Yeni Baslayanlar';
 $LNG['lm_records']							= 'Rekorlar';
 $LNG['lm_chat']								= 'Sohbet';
@@ -1079,6 +1080,8 @@ $LNG['tkb_gewinner']						= '<b>-Kazanan-</b>';
 $LNG['tkb_verlierer']						= '<b>-Kaybeden-</b>';
 $LNG['tkb_unentschieden']					= '<b>-Berabere- </b>';
 $LNG['tkb_missing']							= '<br>Oyuncu artik mevcut degil.';
+$LNG['tkb_recent_info']						= 'Evrendeki son 100 savas';
+$LNG['tkb_recent_none']						= 'Henuz savas olmadi.';
 
 //----------------------------------------------------------------------------//
 //Profil

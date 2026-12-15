@@ -1,3 +1,11 @@
+### v1.9.9 Rescor 15.12.2026
+
+- New page "Recent battles" in the game menu, after the hall of fame: the latest 100 battles of the universe, that is attacks, ACS attacks and moon destructions, also those without losses. It shows who fought whom and when, the winner in green and the loser in red. It shows no losses and no links to the battle reports: a report shows the fleets, technologies and defense of the players. The page belongs to the hall of fame module.
+- Hall of fame: the page sorted the whole battle table and showed the first 100 rows. The table holds every battle since the last cleaner run, so sorting by date showed the latest battles instead of the top 100, and sorting by losses in ascending order showed the smallest battles, often without losses. Now the page always shows the top 100 by losses (at equal losses the earlier battle ranks higher) sorted by the chosen column, and "Place" is the place by losses in any order.
+- Hall of fame: the sortable column headers show an arrow (▼ descending, ▲ ascending, a faint ↕ on the other column). A click on another column sorts it in descending order first. Before, the first click on "Date" showed the oldest battles.
+- Cleaner: besides the top 100 battles by losses, keeps the latest 100 battles of each universe in the hall of fame tables (at most 200 battles per universe). Their battle reports are kept as long as the battles stay in the table, as for the top 100.
+- No database changes. Existing installs: UPDATE config SET VERSION = '1.9.9';
+
 ### v1.9.8.3 Rescor 12.12.2026
 
 - Building and research queues: when an attack, a spy probe or a moon destruction reached a planet whose queue came to an element its owner could not afford, the owner got an empty message (no sender, subject or text) and the error log got warnings. Fleets are processed before the language of the page is loaded. Queue messages are now written in the language of the planet owner.

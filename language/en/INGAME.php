@@ -94,6 +94,7 @@ $LNG['lm_logout']							= 'Logout';
 $LNG['lm_administration']					= 'Administration';
 $LNG['lm_queue']							= 'Queues';
 $LNG['lm_topkb']							= 'Hall of Fame';
+$LNG['lm_recentbattles']					= 'Recent Battles';
 $LNG['lm_faq']								= 'FAQ';
 $LNG['lm_records']							= 'Records';
 $LNG['lm_chat']								= 'Chat';
@@ -1069,6 +1070,8 @@ $LNG['tkb_gewinner']						= '<b>-Winner-</b>';
 $LNG['tkb_verlierer']						= '<b>-Loser-</b>';
 $LNG['tkb_unentschieden']					= '<b>-Both Weisses, undecided- </b>';
 $LNG['tkb_missing']							= '<br>Missing in Action: The user account does not exist any more.';
+$LNG['tkb_recent_info']						= 'The latest 100 battles of the universe';
+$LNG['tkb_recent_none']						= 'No battles yet.';
 
 //----------------------------------------------------------------------------//
 // Perfil de Jogador
