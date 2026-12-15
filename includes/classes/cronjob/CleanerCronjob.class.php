@@ -95,26 +95,42 @@ class CleanerCronjob implements CronjobTask
 			}	
 		}
 		
+		// Keep the battles of the hall of fame, the top 100 by losses (at equal losses the
+		// earlier battle ranks higher), and of the recent battles page, the latest 100.
 		foreach($unis as $uni)
 		{
-			$sql	= 'SELECT units FROM %%TOPKB%% WHERE `universe` = :universe ORDER BY units DESC LIMIT 99,1;';
+			$sql	= 'SELECT `units`, `time` FROM %%TOPKB%% WHERE `universe` = :universe ORDER BY `units` DESC, `time` ASC LIMIT 99,1;';
 
-			$battleHallLowest	= Database::get()->selectSingle($sql, array(
+			$battleHallLast	= Database::get()->selectSingle($sql, array(
 				':universe'	=> $uni
-			),'units');
+			));
 
-			if(!is_null($battleHallLowest))
+			// Fewer than 100 battles: all of them are shown on both pages.
+			if($battleHallLast === false)
 			{
-				$sql	= 'DELETE %%TOPKB%%, %%TOPKB_USERS%%
-				FROM %%TOPKB%%
-				INNER JOIN %%TOPKB_USERS%% USING (rid)
-				WHERE `universe` = :universe AND `units` < :battleHallLowest;';
-
-				Database::get()->delete($sql, array(
-					':universe'			=> $uni,
-					':battleHallLowest'	=> $battleHallLowest
-				));
+				continue;
 			}
+
+			$sql	= 'SELECT `time` FROM %%TOPKB%% WHERE `universe` = :universe ORDER BY `time` DESC LIMIT 99,1;';
+
+			$recentBattlesLast	= Database::get()->selectSingle($sql, array(
+				':universe'	=> $uni
+			), 'time');
+
+			$sql	= 'DELETE %%TOPKB%%, %%TOPKB_USERS%%
+			FROM %%TOPKB%%
+			LEFT JOIN %%TOPKB_USERS%% USING (rid)
+			WHERE `universe` = :universe
+			AND `time` < :recentTime
+			AND (`units` < :hallUnits OR (`units` = :hallUnitsEqual AND `time` > :hallTime));';
+
+			Database::get()->delete($sql, array(
+				':universe'			=> $uni,
+				':recentTime'		=> $recentBattlesLast,
+				':hallUnits'		=> $battleHallLast['units'],
+				':hallUnitsEqual'	=> $battleHallLast['units'],
+				':hallTime'			=> $battleHallLast['time']
+			));
 		}
 
 		$sql	= 'DELETE FROM %%RW%% WHERE `time` < :time AND `rid` NOT IN (SELECT `rid` FROM %%TOPKB%%)';
