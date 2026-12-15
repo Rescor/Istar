@@ -78,6 +78,7 @@ $LNG['lm_logout']							= 'Déconnexion';
 $LNG['lm_administration']					= 'Administration';
 $LNG['lm_queue']							= 'Queues';
 $LNG['lm_topkb']							= 'Hall of Fame';
+$LNG['lm_recentbattles']					= 'Derniers combats';
 $LNG['lm_faq']								= 'Guide du débutant';
 $LNG['lm_records']							= 'Records';
 $LNG['lm_chat']								= 'Chat';
@@ -1051,6 +1052,8 @@ $LNG['tkb_gewinner']              		 	= '<b>-Gagnant-</b>';
 $LNG['tkb_verlierer']              			= '<b>-Perdant-</b>';
 $LNG['tkb_unentschieden']         			= '<b>-Match Nul- </b>';
 $LNG['tkb_missing']              		  	= '<br>Manquant : Le compte utilisateur impliqué n\'existe plus.';
+$LNG['tkb_recent_info']						= 'Les 100 derniers combats de l\'univers';
+$LNG['tkb_recent_none']						= 'Aucun combat pour l\'instant.';
 
 //----------------------------------------------------------------------------//
 // playercard.php

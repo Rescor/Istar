@@ -90,6 +90,7 @@ $LNG['lm_logout']							= 'Wyloguj';
 $LNG['lm_administration']					= 'Administracja';
 $LNG['lm_queue']							= 'Kolejka';
 $LNG['lm_topkb']							= 'Hala sław';
+$LNG['lm_recentbattles']					= 'Ostatnie bitwy';
 $LNG['lm_faq']								= 'FAQ';
 $LNG['lm_records']							= 'Rekordy';
 $LNG['lm_chat']								= 'Chat';
@@ -1078,6 +1079,8 @@ $LNG['tkb_gewinner']              		 	= 'wygrał';
 $LNG['tkb_verlierer']              			= 'przegrał';
 $LNG['tkb_unentschieden']         			= 'remis';
 $LNG['tkb_missing']              		  	= 'Tego konta już nie ma.';
+$LNG['tkb_recent_info']						= 'Ostatnie 100 bitew we wszechświecie';
+$LNG['tkb_recent_none']						= 'Nie było jeszcze bitew.';
 
 
 //----------------------------------------------------------------------------//

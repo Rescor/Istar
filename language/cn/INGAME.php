@@ -94,6 +94,7 @@ $LNG['lm_logout']							= '退出';
 $LNG['lm_administration']					= '管理';
 $LNG['lm_queue']							= '排名';
 $LNG['lm_topkb']							= '战况';
+$LNG['lm_recentbattles']					= '最近战斗';
 $LNG['lm_faq']								= 'FAQ';
 $LNG['lm_records']							= '宇宙记录';
 $LNG['lm_chat']								= '聊天';
@@ -1069,6 +1070,8 @@ $LNG['tkb_gewinner']						= '<b>-Winner-</b>';
 $LNG['tkb_verlierer']						= '<b>-Loser-</b>';
 $LNG['tkb_unentschieden']					= '<b>-Both Weisses, undecided- </b>';
 $LNG['tkb_missing']							= '<br>Missing in Action: The user account does not exist any more.';
+$LNG['tkb_recent_info']						= '本宇宙最近的100场战斗';
+$LNG['tkb_recent_none']						= '暂无战斗。';
 
 //----------------------------------------------------------------------------//
 // Perfil de Jogador

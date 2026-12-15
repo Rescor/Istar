@@ -11,12 +11,12 @@
 <tr>
     <td>{$LNG.tkb_platz}</td>
 	<td>{$LNG.tkb_owners}</td>
-    <td><a href="game.php?page=battleHall&amp;order=date&amp;sort={if $sort == "ASC"}DESC{else}ASC{/if}"{if $order == "date"} style="font-weight:bold;"{/if}>{$LNG.tkb_datum}</a></td>
-	<td><a href="game.php?page=battleHall&amp;order=units&amp;sort={if $sort == "ASC"}DESC{else}ASC{/if}"{if $order == "units"} style="font-weight:bold;"{/if}>{$LNG.tkb_units}</a></td>
+    <td><a href="game.php?page=battleHall&amp;order=date&amp;sort={if $order == "date" && $sort == "DESC"}ASC{else}DESC{/if}"{if $order == "date"} style="font-weight:bold;"{/if}>{$LNG.tkb_datum}&nbsp;{if $order == "date"}{if $sort == "DESC"}&#8595;{else}&#8593;{/if}{else}<span style="opacity:0.7;">&#8597;</span>{/if}</a></td>
+	<td><a href="game.php?page=battleHall&amp;order=units&amp;sort={if $order == "units" && $sort == "DESC"}ASC{else}DESC{/if}"{if $order == "units"} style="font-weight:bold;"{/if}>{$LNG.tkb_units}&nbsp;{if $order == "units"}{if $sort == "DESC"}&#8595;{else}&#8593;{/if}{else}<span style="opacity:0.7;">&#8597;</span>{/if}</a></td>
 </tr>
 {foreach $TopKBList as $row}
     <tr class="day{floor($row.time / 86400)} week{floor($row.time / 604800)}">
-        <td>{$row@iteration}</td>
+        <td>{$row.place}</td>
         <td><a href="game.php?page=raport&amp;mode=battlehall&amp;raport={$row.rid}" target="_blank">
         {if $row.result == "a"}
         <span style="color:#00FF00">{$row.attacker}</span> VS <span style="color:#FF0000">{$row.defender}</span>

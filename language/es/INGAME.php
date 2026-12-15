@@ -87,6 +87,7 @@ $LNG['lm_logout']							= 'Salir';
 $LNG['lm_administration']					= 'Administración';
 $LNG['lm_queue']							= 'Colas';
 $LNG['lm_topkb']							= 'Salon de la Fama';
+$LNG['lm_recentbattles']					= 'Últimas batallas';
 $LNG['lm_faq']								= 'Preg. Frecuentes';
 $LNG['lm_records']							= 'Records';
 $LNG['lm_chat']								= 'Chat';
@@ -1056,6 +1057,8 @@ $LNG['tkb_gewinner']              		 	= '<b>-Ganador-</b>';
 $LNG['tkb_verlierer']              			= '<b>-Perdedaor-</b>';
 $LNG['tkb_unentschieden']         			= '<b>-Empatado- </b>';
 $LNG['tkb_missing']              		  	= '<br>Desaparecido en Acción: La cuenta de usuario ya no existe.';
+$LNG['tkb_recent_info']						= 'Las últimas 100 batallas del universo';
+$LNG['tkb_recent_none']						= 'Todavía no hay batallas.';
 
 //----------------------------------------------------------------------------//
 // playercard.php
