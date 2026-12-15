@@ -16,7 +16,7 @@
 </tr>
 {foreach $TopKBList as $row}
     <tr class="day{floor($row.time / 86400)} week{floor($row.time / 604800)}">
-        <td>{$row@iteration}</td>
+        <td>{$row.place}</td>
         <td><a href="game.php?page=raport&amp;mode=battlehall&amp;raport={$row.rid}" target="_blank">
         {if $row.result == "a"}
         <span style="color:#00FF00">{$row.attacker}</span> VS <span style="color:#FF0000">{$row.defender}</span>

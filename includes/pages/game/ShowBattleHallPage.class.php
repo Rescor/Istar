@@ -27,22 +27,12 @@ class ShowBattleHallPage extends AbstractGamePage
 	function show()
 	{
 		global $USER, $LNG;
-		$order  = HTTP::_GP('order', 'units');
+		$order  = HTTP::_GP('order', 'units') === 'date' ? 'date' : 'units';
 		$sort   = HTTP::_GP('sort', 'desc');
 		$sort   = strtoupper($sort) === "DESC" ? "DESC" : "ASC";
 
-
-		switch($order)
-		{
-			case 'date':
-				$key = '%%TOPKB%%.time '.$sort;
-				break;
-			case 'units':
-			default:
-				$key = '%%TOPKB%%.units '.$sort;
-				break;
-		}
-
+		// The hall of fame is the top 100 battles by losses whatever column it is sorted by:
+		// the table also holds other battles. At equal losses the earlier battle ranks higher.
 		$db = Database::get();
 		$sql = "SELECT *, (
 			SELECT DISTINCT
@@ -57,16 +47,34 @@ class ShowBattleHallPage extends AbstractGamePage
 			FROM %%TOPKB_USERS%% INNER JOIN %%USERS%% ON uid = id
 			WHERE %%TOPKB_USERS%%.rid = %%TOPKB%%.`rid` AND `role` = 2
 		) as defender
-		FROM %%TOPKB%% WHERE universe = :universe ORDER BY ".$key." LIMIT 100;";
+		FROM %%TOPKB%% WHERE universe = :universe ORDER BY units DESC, time ASC LIMIT 100;";
 
 		$top = $db->select($sql, array(
 			':universe' => Universe::current()
 		));
 
+		foreach($top as $index => $data)
+		{
+			$top[$index]['place'] = $index + 1;
+		}
+
+		if($order === 'date')
+		{
+			// usort() is stable: battles of the same second keep the order of their places.
+			usort($top, function($a, $b) use ($sort) {
+				return $sort === 'ASC' ? (int) $a['time'] <=> (int) $b['time'] : (int) $b['time'] <=> (int) $a['time'];
+			});
+		}
+		elseif($sort === 'ASC')
+		{
+			$top = array_reverse($top);
+		}
+
 		$TopKBList	= array();
 		foreach($top as $data)
 		{
 			$TopKBList[]	= array(
+				'place'		=> $data['place'],
 				'result'	=> $data['result'],
 				'date'		=> _date($LNG['php_tdformat'], $data['time'], $USER['timezone']),
 				'time'		=> TIMESTAMP - $data['time'],
