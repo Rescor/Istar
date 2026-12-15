@@ -44,7 +44,8 @@ class ShowBattleHallPage extends AbstractGamePage
 		(
 			SELECT DISTINCT
 			IF(%%TOPKB_USERS%%.username = '', GROUP_CONCAT(%%USERS%%.username SEPARATOR ' & '), GROUP_CONCAT(%%TOPKB_USERS%%.username SEPARATOR ' & '))
-			FROM %%TOPKB_USERS%% INNER JOIN %%USERS%% ON uid = id
+			FROM %%TOPKB_USERS%%
+			LEFT JOIN %%USERS%% ON uid = %%USERS%%.id
 			WHERE %%TOPKB_USERS%%.rid = %%TOPKB%%.`rid` AND `role` = 2
 		) as defender
 		FROM %%TOPKB%% WHERE universe = :universe ORDER BY units DESC, time ASC LIMIT 100;";
